@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/AuthContext';
+import toast from 'react-hot-toast';
+import { PageSkeleton } from '../components/PageSkeleton';
 import type { Database } from '../lib/database.types';
 
 type Project = Database['public']['Tables']['projects']['Row'];
@@ -47,7 +49,7 @@ export function DashboardPage() {
       if (aRes.data) setApprovals(aRes.data);
       if (actRes.data) setActivities(actRes.data);
     } catch {
-      // Supabase not available
+      toast.error('Failed to load dashboard data');
     } finally {
       setLoading(false);
     }
@@ -118,26 +120,7 @@ export function DashboardPage() {
     { label: 'Due This Week', value: dueThisWeek, icon: CalendarDays, iconColor: 'text-green-500', bg: 'bg-gradient-to-br from-green-50 to-green-100/50 dark:from-green-900/30 dark:to-green-800/20', border: 'border-green-100 dark:border-green-800/40' },
   ];
 
-  if (loading) {
-    return (
-      <div className="space-y-8">
-        <div>
-          <div className="skeleton h-8 w-64 mb-2 rounded-lg" />
-          <div className="skeleton h-4 w-80 rounded-lg" />
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="skeleton h-32 rounded-2xl" />
-          ))}
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="skeleton h-72 rounded-2xl" />
-          ))}
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <PageSkeleton />;
 
   return (
     <div className="space-y-8">

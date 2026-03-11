@@ -29,7 +29,7 @@ export function MyTasksPage() {
       if (tRes.data) setTasks(tRes.data);
       if (pRes.data) setProjects(pRes.data);
     } catch {
-      // Supabase not available
+      toast.error('Failed to load tasks');
     } finally {
       setLoading(false);
     }

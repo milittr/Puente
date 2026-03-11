@@ -28,16 +28,20 @@ export function ProjectDetailPage() {
   }, [id]);
 
   const loadData = async () => {
-    const [pRes, tRes, aRes, actRes] = await Promise.all([
-      supabase.from('projects').select('*').eq('id', id!).maybeSingle(),
-      supabase.from('tasks').select('*').eq('project_id', id!).order('created_at', { ascending: false }),
-      supabase.from('approvals').select('*').eq('project_id', id!).order('created_at', { ascending: false }),
-      supabase.from('activities').select('*').eq('project_id', id!).order('created_at', { ascending: false }),
-    ]);
-    if (pRes.data) setProject(pRes.data);
-    if (tRes.data) setTasks(tRes.data);
-    if (aRes.data) setApprovals(aRes.data);
-    if (actRes.data) setActivities(actRes.data);
+    try {
+      const [pRes, tRes, aRes, actRes] = await Promise.all([
+        supabase.from('projects').select('*').eq('id', id!).maybeSingle(),
+        supabase.from('tasks').select('*').eq('project_id', id!).order('created_at', { ascending: false }),
+        supabase.from('approvals').select('*').eq('project_id', id!).order('created_at', { ascending: false }),
+        supabase.from('activities').select('*').eq('project_id', id!).order('created_at', { ascending: false }),
+      ]);
+      if (pRes.data) setProject(pRes.data);
+      if (tRes.data) setTasks(tRes.data);
+      if (aRes.data) setApprovals(aRes.data);
+      if (actRes.data) setActivities(actRes.data);
+    } catch {
+      toast.error('Failed to load project');
+    }
   };
 
   const handleTaskStatusChange = async (taskId: string, newStatus: string) => {
@@ -128,10 +132,14 @@ export function ProjectDetailPage() {
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <Link to="/projects" className="inline-flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors">
-        <ArrowLeft className="w-4 h-4" />
-        <span>Back to Projects</span>
-      </Link>
+      <nav className="flex items-center space-x-2 text-sm">
+        <Link to="/projects" className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors flex items-center space-x-1.5">
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Projects</span>
+        </Link>
+        <span className="text-gray-300 dark:text-gray-600">/</span>
+        <span className="text-gray-900 dark:text-white font-medium truncate">{project.name}</span>
+      </nav>
 
       {/* Project Header */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">

@@ -30,7 +30,7 @@ export function ApprovalsPage() {
       if (aRes.data) setApprovals(aRes.data);
       if (pRes.data) setProjects(pRes.data);
     } catch {
-      // Supabase not available
+      toast.error('Failed to load approvals');
     } finally {
       setLoading(false);
     }

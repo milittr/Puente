@@ -34,7 +34,7 @@ export function ProjectsPage() {
       if (tRes.data) setTasks(tRes.data);
       if (aRes.data) setApprovals(aRes.data);
     } catch {
-      // Supabase not available
+      toast.error('Failed to load projects');
     } finally {
       setLoading(false);
     }
