@@ -85,6 +85,24 @@ const testimonials = [
     role: 'Project Manager',
     company: 'Atelier Park',
   },
+  {
+    quote: "We went from missing deadlines constantly to delivering every project on time. The visibility alone is worth it.",
+    name: 'David Kim',
+    role: 'Senior Designer',
+    company: 'Bureau Design Co.',
+  },
+  {
+    quote: "Our clients love the transparency. They can see exactly where their project stands without a single phone call.",
+    name: 'Jessica Wong',
+    role: 'Studio Director',
+    company: 'Lineage Interiors',
+  },
+  {
+    quote: "Onboarding new team members used to take weeks. Now they're productive on day one because everything is so intuitive.",
+    name: 'Marcus Rivera',
+    role: 'Operations Manager',
+    company: 'Meridian Studios',
+  },
 ];
 
 export function LandingPage() {
@@ -111,7 +129,7 @@ export function LandingPage() {
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center space-x-2.5">
             <div className="w-8 h-8 rounded-lg bg-orange-800 flex items-center justify-center">
-              <span className="text-white font-bold text-sm">P</span>
+              <span className="font-brand italic text-white text-base leading-none">P</span>
             </div>
             <span className="font-brand text-xl italic text-stone-900 tracking-tight">
               Puente<span className="text-orange-800">.</span>
@@ -309,12 +327,12 @@ export function LandingPage() {
             ))}
           </div>
 
-          {/* Process image placeholder */}
+          {/* Process illustration with stagger animation */}
           <div className="mt-16 max-w-4xl mx-auto rounded-lg overflow-hidden border border-stone-200 bg-white">
             <div className="aspect-[2/1] flex items-center justify-center p-8">
               <svg viewBox="0 0 800 300" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
                 {/* Step 1: Create */}
-                <g>
+                <g className="workflow-step workflow-step-1">
                   <rect x="50" y="80" width="180" height="140" rx="12" fill="#FFF7ED" stroke="#9A3412" strokeWidth="2" />
                   <rect x="70" y="100" width="100" height="10" rx="5" fill="#FDBA74" />
                   <rect x="70" y="120" width="140" height="6" rx="3" fill="#E7E5E4" />
@@ -326,12 +344,12 @@ export function LandingPage() {
                   <path d="M130 45h20M140 35v20" stroke="#9A3412" strokeWidth="2" strokeLinecap="round" />
                 </g>
                 {/* Arrow 1 */}
-                <g>
+                <g className="workflow-arrow workflow-arrow-1">
                   <path d="M250 150h80" stroke="#D6D3D1" strokeWidth="2" strokeDasharray="6 4" />
                   <path d="M325 145l10 5-10 5" fill="#D6D3D1" />
                 </g>
                 {/* Step 2: Assign */}
-                <g>
+                <g className="workflow-step workflow-step-2">
                   <rect x="350" y="80" width="180" height="140" rx="12" fill="#FFF7ED" stroke="#9A3412" strokeWidth="2" />
                   <circle cx="390" cy="115" r="15" fill="#FDBA74" />
                   <circle cx="415" cy="115" r="15" fill="#FED7AA" />
@@ -344,15 +362,15 @@ export function LandingPage() {
                   <path d="M430 42a5 5 0 1 1 10 0v2h-10v-2zM435 50v-3M440 50c0-3 5-3 5 0v3h-10v-3c0-3 5-3 5 0" stroke="#9A3412" strokeWidth="1.5" strokeLinecap="round" />
                 </g>
                 {/* Arrow 2 */}
-                <g>
+                <g className="workflow-arrow workflow-arrow-2">
                   <path d="M550 150h80" stroke="#D6D3D1" strokeWidth="2" strokeDasharray="6 4" />
                   <path d="M625 145l10 5-10 5" fill="#D6D3D1" />
                 </g>
                 {/* Step 3: Deliver */}
-                <g>
+                <g className="workflow-step workflow-step-3">
                   <rect x="650" y="80" width="180" height="140" rx="12" fill="#FFF7ED" stroke="#9A3412" strokeWidth="2" />
                   <rect x="670" y="100" width="140" height="8" rx="4" fill="#E7E5E4" />
-                  <rect x="670" y="100" width="120" height="8" rx="4" fill="#22C55E" />
+                  <rect x="670" y="100" width="120" height="8" rx="4" fill="#22C55E" className="progress-bar" />
                   <text x="670" y="128" fill="#78716C" fontSize="10" fontFamily="system-ui">Progress: 85%</text>
                   <rect x="670" y="145" width="140" height="6" rx="3" fill="#E7E5E4" />
                   <rect x="670" y="160" width="100" height="6" rx="3" fill="#E7E5E4" />
@@ -362,9 +380,9 @@ export function LandingPage() {
                   <path d="M728 45l8 8 16-16" stroke="#16A34A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                 </g>
                 {/* Labels */}
-                <text x="140" y="260" fill="#78716C" fontSize="14" fontFamily="system-ui" fontWeight="600" textAnchor="middle">Create Project</text>
-                <text x="440" y="260" fill="#78716C" fontSize="14" fontFamily="system-ui" fontWeight="600" textAnchor="middle">Assign &amp; Align</text>
-                <text x="740" y="260" fill="#78716C" fontSize="14" fontFamily="system-ui" fontWeight="600" textAnchor="middle">Deliver On Time</text>
+                <text x="140" y="260" fill="#78716C" fontSize="14" fontFamily="system-ui" fontWeight="600" textAnchor="middle" className="workflow-label workflow-label-1">Create Project</text>
+                <text x="440" y="260" fill="#78716C" fontSize="14" fontFamily="system-ui" fontWeight="600" textAnchor="middle" className="workflow-label workflow-label-2">Assign &amp; Align</text>
+                <text x="740" y="260" fill="#78716C" fontSize="14" fontFamily="system-ui" fontWeight="600" textAnchor="middle" className="workflow-label workflow-label-3">Deliver On Time</text>
               </svg>
             </div>
           </div>
@@ -382,12 +400,17 @@ export function LandingPage() {
           </div>
 
           <div className="relative max-w-2xl mx-auto">
-            <div className="overflow-hidden">
+            <div className="overflow-hidden relative h-[280px]">
               {testimonials.map((t, i) => (
                 <div
                   key={t.name}
-                  className={`transition-all duration-500 ${i === activeTestimonial ? 'opacity-100' : 'opacity-0 absolute inset-0'}`}
-                  style={{ display: i === activeTestimonial ? 'block' : 'none' }}
+                  className={`absolute inset-0 transition-all duration-700 ease-out ${
+                    i === activeTestimonial 
+                      ? 'opacity-100 translate-x-0' 
+                      : i < activeTestimonial || (activeTestimonial === 0 && i === testimonials.length - 1)
+                        ? 'opacity-0 -translate-x-full'
+                        : 'opacity-0 translate-x-full'
+                  }`}
                 >
                   <div className="p-8 rounded-lg border border-stone-200 bg-white text-center">
                     <div className="flex justify-center space-x-0.5 mb-6">
@@ -468,7 +491,7 @@ export function LandingPage() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center space-x-2.5">
               <div className="w-7 h-7 rounded-lg bg-orange-800 flex items-center justify-center">
-                <span className="text-white font-bold text-xs">P</span>
+                <span className="font-brand italic text-white text-sm leading-none">P</span>
               </div>
               <span className="font-brand text-sm text-stone-900 tracking-tight italic">
                 Puente<span className="text-orange-800">.</span>

@@ -48,11 +48,9 @@ export function MyTasksPage() {
 
   const getProjectName = (pid: string) => projects.find((p) => p.id === pid)?.name ?? 'Unknown';
   const myTasks = tasks.filter((t) => {
-    const userName = user?.name?.toLowerCase() ?? '';
-    const matchesUser = !userName || t.assigned_to?.toLowerCase().includes(userName);
     const matchesSearch = !search || t.title.toLowerCase().includes(search.toLowerCase());
     const matchesProject = projectFilter === 'All' || t.project_id === projectFilter;
-    return matchesUser && matchesSearch && matchesProject;
+    return matchesSearch && matchesProject;
   });
 
   const isOverdue = (d: string | null, s: string) => d && s !== 'Complete' && new Date(d) < new Date();

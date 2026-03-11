@@ -58,7 +58,7 @@ export function SignupPage() {
 
         <div className="relative max-w-md text-white space-y-6">
           <div className="w-12 h-12 rounded-lg bg-white/20 flex items-center justify-center">
-            <span className="text-white font-bold text-xl">P</span>
+            <span className="font-brand italic text-white text-2xl leading-none">P</span>
           </div>
           <h2 className="font-serif text-3xl leading-tight">
             Built for the way<br />designers work.
@@ -100,7 +100,7 @@ export function SignupPage() {
             {/* Mobile logo */}
             <div className="flex items-center space-x-2.5 lg:hidden mb-8">
               <div className="w-8 h-8 rounded-lg bg-orange-800 flex items-center justify-center">
-                <span className="text-white font-bold text-sm">P</span>
+                <span className="font-brand italic text-white text-base leading-none">P</span>
               </div>
               <span className="font-brand text-lg text-stone-900 tracking-tight italic">
                 Puente<span className="text-orange-800">.</span>

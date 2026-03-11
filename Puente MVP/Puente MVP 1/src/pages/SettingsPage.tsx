@@ -81,7 +81,7 @@ export function SettingsPage() {
   ];
 
   return (
-    <div className="space-y-5 max-w-3xl">
+    <div className="space-y-5 max-w-3xl mx-auto">
       <div>
         <h1 className="font-serif text-3xl text-stone-900 tracking-tight">Settings</h1>
         <p className="font-mono text-xs text-stone-500 uppercase tracking-wide mt-1">Manage your account and preferences</p>
