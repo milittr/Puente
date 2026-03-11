@@ -16,6 +16,7 @@ import { SignupPage } from './pages/SignupPage';
 import { useDataLoader } from './lib/useDataLoader';
 import { ThemeProvider } from './lib/ThemeContext';
 import { AuthProvider, useAuth } from './lib/AuthContext';
+import { NotificationsProvider } from './lib/NotificationsContext';
 
 /* ── Route guard — redirects to /login if not signed in ── */
 function ProtectedRoute() {
@@ -68,7 +69,11 @@ function DataLoaderGate() {
     );
   }
 
-  return <Outlet />;
+  return (
+    <NotificationsProvider>
+      <Outlet />
+    </NotificationsProvider>
+  );
 }
 
 function App() {
