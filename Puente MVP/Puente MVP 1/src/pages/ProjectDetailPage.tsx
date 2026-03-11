@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Plus, CheckCircle, Circle, AlertCircle, Clock, XCircle, CheckSquare, FileText, Users, MessageSquare } from 'lucide-react';
 import { format } from 'date-fns';
 import { supabase } from '../lib/supabase';
+import { useAuth } from '../lib/AuthContext';
 import toast from 'react-hot-toast';
 import type { Database } from '../lib/database.types';
 
@@ -13,6 +14,7 @@ type Activity = Database['public']['Tables']['activities']['Row'];
 
 export function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
   const [project, setProject] = useState<Project | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [approvals, setApprovals] = useState<Approval[]>([]);
@@ -41,7 +43,7 @@ export function ProjectDetailPage() {
   const handleTaskStatusChange = async (taskId: string, newStatus: string) => {
     const { error } = await supabase.from('tasks').update({ status: newStatus, updated_at: new Date().toISOString() }).eq('id', taskId);
     if (error) { toast.error('Failed to update task'); return; }
-    await supabase.from('activities').insert({ project_id: id!, activity_type: 'task_updated', description: `updated task status to ${newStatus}`, user_name: 'Jason D.' });
+    await supabase.from('activities').insert({ project_id: id!, activity_type: 'task_updated', description: `updated task status to ${newStatus}`, user_name: user?.name ?? 'Unknown' });
     toast.success(`Task marked as ${newStatus}`);
     loadData();
   };
@@ -51,7 +53,7 @@ export function ProjectDetailPage() {
     if (!taskForm.title || !taskForm.assigned_to) return;
     const { error } = await supabase.from('tasks').insert({ project_id: id!, ...taskForm, due_date: taskForm.due_date || null });
     if (error) { toast.error('Failed to create task: ' + error.message); return; }
-    await supabase.from('activities').insert({ project_id: id!, activity_type: 'task_created', description: `created task "${taskForm.title}"`, user_name: 'Jason D.' });
+    await supabase.from('activities').insert({ project_id: id!, activity_type: 'task_created', description: `created task "${taskForm.title}"`, user_name: user?.name ?? 'Unknown' });
     setTaskForm({ title: '', description: '', assigned_to: '', due_date: '', phase: 'SD', status: 'To Do' });
     setShowTaskForm(false);
     toast.success('Task created');
@@ -61,7 +63,7 @@ export function ProjectDetailPage() {
   const handleApprovalAction = async (approvalId: string, status: string) => {
     const { error } = await supabase.from('approvals').update({ status, approved_at: new Date().toISOString() }).eq('id', approvalId);
     if (error) { toast.error('Failed to update approval'); return; }
-    await supabase.from('activities').insert({ project_id: id!, activity_type: 'approval_completed', description: `${status.toLowerCase()} an approval`, user_name: 'Jason D.' });
+    await supabase.from('activities').insert({ project_id: id!, activity_type: 'approval_completed', description: `${status.toLowerCase()} an approval`, user_name: user?.name ?? 'Unknown' });
     toast.success(`Approval ${status.toLowerCase()}`);
     loadData();
   };
@@ -132,7 +134,7 @@ export function ProjectDetailPage() {
       </Link>
 
       {/* Project Header */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{project.name}</h1>
@@ -153,9 +155,9 @@ export function ProjectDetailPage() {
         </div>
 
         {/* Mini stats */}
-        <div className="grid grid-cols-4 gap-4 mt-6 stagger-children">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 stagger-children">
           {taskStats.map((s) => (
-            <div key={s.label} className="bg-gray-50 dark:bg-gray-700/50 rounded-xl px-4 py-3">
+            <div key={s.label} className="bg-gray-50 dark:bg-gray-700/50 rounded-2xl px-4 py-3">
               <p className={`text-2xl font-bold ${s.color}`}>{s.count}</p>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{s.label}</p>
             </div>
@@ -197,8 +199,8 @@ export function ProjectDetailPage() {
           </div>
 
           {showTaskForm && (
-            <form onSubmit={handleCreateTask} className="bg-white dark:bg-gray-800 rounded-lg border border-coral-200 dark:border-coral-800 p-5">
-              <div className="grid grid-cols-2 gap-3 mb-3">
+            <form onSubmit={handleCreateTask} className="bg-white dark:bg-gray-800 rounded-2xl border border-coral-200 dark:border-coral-800 p-5 shadow-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                 <input type="text" placeholder="Task title" value={taskForm.title} onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })} className="col-span-2 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-coral-500 focus:border-coral-500 outline-none dark:bg-gray-700 dark:text-white dark:placeholder-gray-400" required />
                 <input type="text" placeholder="Assigned to" value={taskForm.assigned_to} onChange={(e) => setTaskForm({ ...taskForm, assigned_to: e.target.value })} className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-coral-500 focus:border-coral-500 outline-none dark:bg-gray-700 dark:text-white dark:placeholder-gray-400" required />
                 <input type="date" value={taskForm.due_date} onChange={(e) => setTaskForm({ ...taskForm, due_date: e.target.value })} className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-coral-500 focus:border-coral-500 outline-none dark:bg-gray-700 dark:text-white" />
@@ -215,7 +217,7 @@ export function ProjectDetailPage() {
           )}
 
           {tasks.map((task) => (
-            <div key={task.id} className={`bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 border-l-4 ${getStatusBg(task.status)} p-4 card-hover`}>
+            <div key={task.id} className={`bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 border-l-4 ${getStatusBg(task.status)} p-4 card-hover shadow-sm`}>
               <div className="flex items-start justify-between">
                 <div className="flex items-start space-x-3 flex-1">
                   <button onClick={() => handleTaskStatusChange(task.id, nextStatus(task.status))} className="mt-0.5 hover:scale-110 transition-transform">
@@ -259,7 +261,7 @@ export function ProjectDetailPage() {
       {activeTab === 'approvals' && (
         <div className="space-y-3">
           {approvals.map((a) => (
-            <div key={a.id} className={`bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 border-l-4 p-4 card-hover ${
+            <div key={a.id} className={`bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 border-l-4 p-4 card-hover shadow-sm ${
               a.status === 'Approved' ? 'border-l-green-500' : a.status === 'Rejected' ? 'border-l-red-500' : 'border-l-amber-500'
             }`}>
               <div className="flex items-start justify-between">
@@ -295,9 +297,9 @@ export function ProjectDetailPage() {
       )}
 
       {activeTab === 'activity' && (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700 shadow-sm overflow-hidden">
           {activities.map((a) => (
-            <div key={a.id} className="flex items-start space-x-3 p-4">
+            <div key={a.id} className="flex items-start space-x-3 p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
               {getActivityIcon(a.activity_type)}
               <div className="flex-1 min-w-0">
                 <p className="text-sm text-gray-700 dark:text-gray-300">
@@ -317,8 +319,8 @@ export function ProjectDetailPage() {
       )}
 
       {activeTab === 'documents' && (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-12">
-          <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-12 text-center">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-12 shadow-sm">
+          <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-2xl p-12 text-center">
             <FileText className="w-10 h-10 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Upload project files</h3>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Drag and drop PDFs, drawings, or images here</p>

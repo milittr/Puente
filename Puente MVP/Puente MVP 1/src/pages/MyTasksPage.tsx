@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
-import { CheckSquare, AlertTriangle } from 'lucide-react';
+import { CheckSquare, AlertTriangle, ListTodo, CalendarCheck, CalendarClock, CheckCircle2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { useAuth } from '../lib/AuthContext';
 import toast from 'react-hot-toast';
 import type { Database } from '../lib/database.types';
 
@@ -10,6 +11,7 @@ type Task = Database['public']['Tables']['tasks']['Row'];
 type Project = Database['public']['Tables']['projects']['Row'];
 
 export function MyTasksPage() {
+  const { user } = useAuth();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
@@ -36,7 +38,7 @@ export function MyTasksPage() {
   const handleStatusChange = async (taskId: string, newStatus: string, projectId: string) => {
     const { error } = await supabase.from('tasks').update({ status: newStatus, updated_at: new Date().toISOString() }).eq('id', taskId);
     if (error) { toast.error('Failed to update task'); return; }
-    await supabase.from('activities').insert({ project_id: projectId, activity_type: 'task_updated', description: `updated task status to ${newStatus}`, user_name: 'Jason D.' });
+    await supabase.from('activities').insert({ project_id: projectId, activity_type: 'task_updated', description: `updated task status to ${newStatus}`, user_name: user?.name ?? 'Unknown' });
     toast.success(`Task marked as ${newStatus}`);
     loadData();
   };
@@ -72,18 +74,28 @@ export function MyTasksPage() {
     switch (s) { case 'To Do': return 'In Progress'; case 'In Progress': return 'Waiting for Approval'; case 'Waiting for Approval': return 'Complete'; case 'Complete': return 'To Do'; default: return 'In Progress'; }
   };
 
-  const renderSection = (title: string, items: Task[], headerColor: string, emptyMsg: string) => (
+  const renderSection = (title: string, items: Task[], headerColor: string, emptyMsg: string, icon: React.ElementType) => (
     <div>
-      <h2 className={`text-sm font-semibold ${headerColor} mb-3 flex items-center`}>
-        {title}
-        <span className="ml-2 px-1.5 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-full text-xs">{items.length}</span>
-      </h2>
+      <div className="flex items-center space-x-2 mb-3">
+        <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${
+          headerColor.includes('red') ? 'bg-red-50 dark:bg-red-900/20' :
+          headerColor.includes('amber') ? 'bg-amber-50 dark:bg-amber-900/20' :
+          headerColor.includes('green') ? 'bg-green-50 dark:bg-green-900/20' :
+          'bg-gray-100 dark:bg-gray-700'
+        }`}>
+          {(() => { const Icon = icon; return <Icon className={`w-3.5 h-3.5 ${headerColor}`} />; })()}
+        </div>
+        <h2 className={`text-sm font-semibold ${headerColor}`}>
+          {title}
+        </h2>
+        <span className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-full text-xs font-medium">{items.length}</span>
+      </div>
       {items.length === 0 ? (
-        <p className="text-sm text-gray-400 py-4 pl-2">{emptyMsg}</p>
+        <p className="text-sm text-gray-400 dark:text-gray-500 py-4 pl-2 italic">{emptyMsg}</p>
       ) : (
         <div className="space-y-2">
           {items.map((task) => (
-            <div key={task.id} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-3.5 card-hover flex items-center space-x-3">
+              <div key={task.id} className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-3.5 card-hover flex items-center space-x-3 shadow-sm">
               <button
                 onClick={() => handleStatusChange(task.id, nextStatus(task.status), task.project_id)}
                 className="flex-shrink-0 hover:scale-110 transition-transform"
@@ -137,10 +149,10 @@ export function MyTasksPage() {
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{tasks.length} tasks across {projects.length} projects</p>
       </div>
 
-      {renderSection('Overdue', overdue, 'text-red-600', 'No overdue tasks — nice work!')}
-      {renderSection('Due This Week', dueThisWeek, 'text-amber-600', 'Nothing due this week.')}
-      {renderSection('Upcoming', upcoming, 'text-gray-700', 'No upcoming tasks.')}
-      {renderSection('Completed', completed, 'text-green-600', 'No completed tasks yet.')}
+      {renderSection('Overdue', overdue, 'text-red-600', 'No overdue tasks — nice work!', AlertTriangle)}
+      {renderSection('Due This Week', dueThisWeek, 'text-amber-600', 'Nothing due this week.', CalendarCheck)}
+      {renderSection('Upcoming', upcoming, 'text-gray-700 dark:text-gray-300', 'No upcoming tasks.', CalendarClock)}
+      {renderSection('Completed', completed, 'text-green-600', 'No completed tasks yet.', CheckCircle2)}
     </div>
   );
 }

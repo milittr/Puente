@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { CheckCircle, XCircle, Clock, ClipboardCheck } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { useAuth } from '../lib/AuthContext';
 import toast from 'react-hot-toast';
 import type { Database } from '../lib/database.types';
 
@@ -10,6 +11,7 @@ type Approval = Database['public']['Tables']['approvals']['Row'];
 type Project = Database['public']['Tables']['projects']['Row'];
 
 export function ApprovalsPage() {
+  const { user } = useAuth();
   const [approvals, setApprovals] = useState<Approval[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,7 +39,7 @@ export function ApprovalsPage() {
   const handleAction = async (id: string, status: string, projectId: string) => {
     const { error } = await supabase.from('approvals').update({ status, approved_at: new Date().toISOString() }).eq('id', id);
     if (error) { toast.error('Failed to update approval'); return; }
-    await supabase.from('activities').insert({ project_id: projectId, activity_type: 'approval_completed', description: `${status.toLowerCase()} an approval`, user_name: 'Jason D.' });
+    await supabase.from('activities').insert({ project_id: projectId, activity_type: 'approval_completed', description: `${status.toLowerCase()} an approval`, user_name: user?.name ?? 'Unknown' });
     toast.success(`Approval ${status.toLowerCase()}`);
     loadData();
   };
@@ -91,7 +93,7 @@ export function ApprovalsPage() {
         {current.map((a) => (
           <div
             key={a.id}
-            className={`bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 border-l-4 p-4 card-hover ${
+            className={`bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 border-l-4 p-4 card-hover shadow-sm ${
               a.status === 'Approved' ? 'border-l-green-500' : a.status === 'Rejected' ? 'border-l-red-500' : 'border-l-amber-500'
             }`}
           >
@@ -128,7 +130,9 @@ export function ApprovalsPage() {
 
         {current.length === 0 && (
           <div className="text-center py-16">
-            <ClipboardCheck className="w-10 h-10 text-gray-300 dark:text-gray-600 mx-auto mb-2" />
+            <div className="w-14 h-14 rounded-full bg-gray-50 dark:bg-gray-700 flex items-center justify-center mx-auto mb-3">
+              <ClipboardCheck className="w-7 h-7 text-gray-300 dark:text-gray-600" />
+            </div>
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{tab === 'pending' ? 'All caught up!' : 'No completed approvals'}</h3>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{tab === 'pending' ? 'No approvals need your attention.' : 'Completed approvals will appear here.'}</p>
           </div>

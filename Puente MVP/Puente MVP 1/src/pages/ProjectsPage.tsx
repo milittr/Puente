@@ -110,8 +110,8 @@ export function ProjectsPage() {
           <div className="skeleton h-10 w-32 rounded-lg" />
         </div>
         <div className="skeleton h-10 w-72" />
-        <div className="grid grid-cols-3 gap-5">
-          {[...Array(6)].map((_, i) => <div key={i} className="skeleton h-48" />)}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {[...Array(6)].map((_, i) => <div key={i} className="skeleton h-48 rounded-2xl" />)}
         </div>
       </div>
     );
@@ -135,8 +135,8 @@ export function ProjectsPage() {
       </div>
 
       {/* Search + Filters */}
-      <div className="flex items-center space-x-4">
-        <div className="relative flex-1 max-w-sm">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:space-x-4">
+        <div className="relative flex-1 w-full sm:max-w-sm">
           <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -163,10 +163,10 @@ export function ProjectsPage() {
 
       {/* New Project Form */}
       {showForm && (
-        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">
           <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-4">Create New Project</h3>
           <form onSubmit={handleCreate}>
-            <div className="grid grid-cols-2 gap-4 mb-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
               <input type="text" placeholder="Project name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-coral-500 focus:border-coral-500 outline-none dark:bg-gray-700 dark:text-white dark:placeholder-gray-400" required />
               <input type="text" placeholder="Client name" value={formData.client_name} onChange={(e) => setFormData({ ...formData, client_name: e.target.value })} className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-coral-500 focus:border-coral-500 outline-none dark:bg-gray-700 dark:text-white dark:placeholder-gray-400" required />
               <select value={formData.phase} onChange={(e) => setFormData({ ...formData, phase: e.target.value })} className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-coral-500 focus:border-coral-500 outline-none dark:bg-gray-700 dark:text-white">
@@ -185,14 +185,14 @@ export function ProjectsPage() {
       )}
 
       {/* Project Grid */}
-      <div className="grid grid-cols-3 gap-5 stagger-children">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 stagger-children">
         {filtered.map((project) => {
           const stats = getStats(project.id);
           return (
             <Link
               key={project.id}
               to={`/projects/${project.id}`}
-              className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 card-hover group"
+              className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-5 card-hover group shadow-sm hover:shadow-md transition-shadow"
             >
               <div className="flex items-start justify-between mb-3">
                 <div className="min-w-0 flex-1 mr-2">
