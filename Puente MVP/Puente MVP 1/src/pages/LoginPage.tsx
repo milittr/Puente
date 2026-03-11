@@ -24,14 +24,14 @@ export function LoginPage() {
 
     setLoading(true);
     try {
-      await signIn(email, password);
-      navigate('/dashboard');
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
+      const result = await signIn(email, password);
+      if (result.error) {
+        setError(result.error);
       } else {
-        setError('Something went wrong. Please try again.');
+        navigate('/dashboard');
       }
+    } catch {
+      setError('Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { isOffline } from './supabase';
+import { isOffline, checkConnection } from './supabase';
 
 interface User {
   id: string;
@@ -53,6 +53,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = async (email: string, password: string): Promise<{ error?: string }> => {
     if (!email || !password) return { error: 'Please fill in all fields.' };
 
+    await checkConnection();
+
     if (isOffline()) {
       // Demo mode: accept any credentials with basic validation
       const usersRaw = localStorage.getItem('puente_users');
@@ -86,6 +88,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUp = async (email: string, password: string, name: string): Promise<{ error?: string }> => {
     if (!email || !password || !name) return { error: 'Please fill in all fields.' };
     if (password.length < 6) return { error: 'Password must be at least 6 characters.' };
+
+    await checkConnection();
 
     if (isOffline()) {
       const usersRaw = localStorage.getItem('puente_users');

@@ -54,7 +54,7 @@ const steps = [
   {
     num: '02',
     title: 'Assign & align',
-    description: 'Break work into tasks, route approvals, and give everyone clear visibility into what's next.',
+    description: 'Break work into tasks, route approvals, and give everyone clear visibility into what\u2019s next.',
   },
   {
     num: '03',

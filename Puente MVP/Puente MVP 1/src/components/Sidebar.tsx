@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   FolderKanban,
@@ -9,10 +9,12 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
+  LogOut,
 } from 'lucide-react';
+import { useAuth } from '../lib/AuthContext';
 
 const navItems = [
-  { to: '/', icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/projects', icon: FolderKanban, label: 'Projects' },
   { to: '/tasks', icon: CheckSquare, label: 'My Tasks' },
   { to: '/approvals', icon: ClipboardCheck, label: 'Approvals' },
@@ -27,6 +29,13 @@ interface SidebarProps {
 
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/');
+  };
 
   return (
     <aside
@@ -52,8 +61,8 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
       <nav className="flex-1 py-4 px-2 space-y-1">
         {navItems.map((item) => {
           const isActive =
-            item.to === '/'
-              ? location.pathname === '/'
+            item.to === '/dashboard'
+              ? location.pathname === '/dashboard'
               : location.pathname.startsWith(item.to);
 
           return (
@@ -94,20 +103,31 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           {!collapsed && (
             <div className="flex items-center space-x-3 overflow-hidden">
               <div className="w-8 h-8 rounded-full bg-coral-100 dark:bg-coral-900/40 flex items-center justify-center flex-shrink-0">
-                <span className="text-coral-600 dark:text-coral-400 font-semibold text-sm">JD</span>
+                <span className="text-coral-600 dark:text-coral-400 font-semibold text-sm">{user?.initials ?? 'U'}</span>
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-medium text-gray-900 dark:text-white truncate">Jason D.</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400 truncate">Project Manager</p>
+                <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{user?.name ?? 'User'}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{user?.email ?? ''}</p>
               </div>
             </div>
           )}
-          <button
-            onClick={onToggle}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
-          >
-            {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-          </button>
+          <div className="flex items-center space-x-1">
+            {!collapsed && (
+              <button
+                onClick={handleSignOut}
+                title="Sign out"
+                className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors flex-shrink-0"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            )}
+            <button
+              onClick={onToggle}
+              className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
+            >
+              {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+            </button>
+          </div>
         </div>
       </div>
     </aside>
