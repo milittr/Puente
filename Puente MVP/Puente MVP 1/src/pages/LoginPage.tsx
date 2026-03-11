@@ -38,7 +38,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-white dark:bg-gray-950">
+    <div className="h-screen flex overflow-hidden bg-white dark:bg-gray-950">
       {/* Left — decorative panel */}
       <div className="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-coral-500 via-coral-500 to-coral-600 items-center justify-center p-12">
         {/* Decorative shapes */}

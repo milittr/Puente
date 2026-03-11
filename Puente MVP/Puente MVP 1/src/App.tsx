@@ -71,7 +71,7 @@ function DataLoaderGate() {
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <Routes>
         {/* Public pages — redirect to /dashboard if already signed in */}
         <Route element={<PublicRoute />}>
