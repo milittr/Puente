@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
-import { CheckSquare, AlertTriangle, ListTodo, CalendarCheck, CalendarClock, CheckCircle2 } from 'lucide-react';
+import { CheckSquare, AlertTriangle, ListTodo, CalendarCheck, CalendarClock, CheckCircle2, Search } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/AuthContext';
 import toast from 'react-hot-toast';
@@ -15,6 +15,9 @@ export function MyTasksPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [projectFilter, setProjectFilter] = useState('All');
+  const [showAllCompleted, setShowAllCompleted] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -44,29 +47,37 @@ export function MyTasksPage() {
   };
 
   const getProjectName = (pid: string) => projects.find((p) => p.id === pid)?.name ?? 'Unknown';
+  const myTasks = tasks.filter((t) => {
+    const userName = user?.name?.toLowerCase() ?? '';
+    const matchesUser = !userName || t.assigned_to?.toLowerCase().includes(userName);
+    const matchesSearch = !search || t.title.toLowerCase().includes(search.toLowerCase());
+    const matchesProject = projectFilter === 'All' || t.project_id === projectFilter;
+    return matchesUser && matchesSearch && matchesProject;
+  });
+
   const isOverdue = (d: string | null, s: string) => d && s !== 'Complete' && new Date(d) < new Date();
   const now = new Date();
   const weekFromNow = new Date(now.getTime() + 7 * 86400000);
 
-  const overdue = tasks.filter((t) => isOverdue(t.due_date, t.status));
-  const dueThisWeek = tasks.filter((t) => {
+  const overdue = myTasks.filter((t) => isOverdue(t.due_date, t.status));
+  const dueThisWeek = myTasks.filter((t) => {
     if (!t.due_date || t.status === 'Complete') return false;
     const d = new Date(t.due_date);
     return d >= now && d <= weekFromNow;
   });
-  const upcoming = tasks.filter((t) => {
+  const upcoming = myTasks.filter((t) => {
     if (!t.due_date || t.status === 'Complete') return false;
     return new Date(t.due_date) > weekFromNow;
   });
-  const completed = tasks.filter((t) => t.status === 'Complete');
+  const completed = myTasks.filter((t) => t.status === 'Complete');
 
   const getStatusBadge = (s: string) => {
     switch (s) {
-      case 'In Progress': return 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400';
-      case 'Blocked': return 'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400';
-      case 'Waiting for Approval': return 'bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400';
-      case 'To Do': return 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300';
-      default: return 'bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400';
+      case 'In Progress': return 'bg-orange-50 text-orange-800 border border-orange-200';
+      case 'Blocked': return 'bg-red-50 text-red-700 border border-red-200';
+      case 'Waiting for Approval': return 'bg-amber-50 text-amber-800 border border-amber-200';
+      case 'To Do': return 'bg-stone-100 text-stone-600 border border-stone-200';
+      default: return 'bg-green-50 text-green-700 border border-green-200';
     }
   };
 
@@ -74,57 +85,72 @@ export function MyTasksPage() {
     switch (s) { case 'To Do': return 'In Progress'; case 'In Progress': return 'Waiting for Approval'; case 'Waiting for Approval': return 'Complete'; case 'Complete': return 'To Do'; default: return 'In Progress'; }
   };
 
+  const statusOptions = ['To Do', 'In Progress', 'Waiting for Approval', 'Complete', 'Blocked'];
+
   const renderSection = (title: string, items: Task[], headerColor: string, emptyMsg: string, icon: React.ElementType) => (
     <div>
       <div className="flex items-center space-x-2 mb-3">
         <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-          headerColor.includes('red') ? 'bg-red-50 dark:bg-red-900/20' :
-          headerColor.includes('amber') ? 'bg-amber-50 dark:bg-amber-900/20' :
-          headerColor.includes('green') ? 'bg-green-50 dark:bg-green-900/20' :
-          'bg-gray-100 dark:bg-gray-700'
+          headerColor.includes('red') ? 'bg-red-50' :
+          headerColor.includes('amber') ? 'bg-amber-50' :
+          headerColor.includes('green') ? 'bg-green-50' :
+          headerColor.includes('orange') ? 'bg-orange-50' :
+          'bg-stone-100'
         }`}>
           {(() => { const Icon = icon; return <Icon className={`w-3.5 h-3.5 ${headerColor}`} />; })()}
         </div>
-        <h2 className={`text-sm font-semibold ${headerColor}`}>
+        <h2 className={`text-sm font-medium ${headerColor}`}>
           {title}
         </h2>
-        <span className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-full text-xs font-medium">{items.length}</span>
+        <span className="px-2 py-0.5 bg-stone-100 text-stone-600 rounded-full text-xs font-mono tabular-nums">{items.length}</span>
       </div>
       {items.length === 0 ? (
-        <p className="text-sm text-gray-400 dark:text-gray-500 py-4 pl-2 italic">{emptyMsg}</p>
+        <p className="text-sm text-stone-400 py-4 pl-2 italic">{emptyMsg}</p>
       ) : (
         <div className="space-y-2">
           {items.map((task) => (
-              <div key={task.id} className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-3.5 card-hover flex items-center space-x-3 shadow-sm">
+              <div key={task.id} className="bg-white rounded-lg border border-stone-200 px-3 py-2.5 card-hover flex items-center space-x-3">
               <button
                 onClick={() => handleStatusChange(task.id, nextStatus(task.status), task.project_id)}
                 className="flex-shrink-0 hover:scale-110 transition-transform"
               >
                 {task.status === 'Complete' ? (
-                  <div className="w-5 h-5 rounded-full bg-green-500 flex items-center justify-center"><CheckSquare className="w-3 h-3 text-white" /></div>
+                  <div className="w-5 h-5 rounded-full bg-green-600 flex items-center justify-center"><CheckSquare className="w-3 h-3 text-white" /></div>
                 ) : isOverdue(task.due_date, task.status) ? (
-                  <div className="w-5 h-5 rounded-full bg-red-100 flex items-center justify-center"><AlertTriangle className="w-3 h-3 text-red-600" /></div>
+                  <div className="w-5 h-5 rounded-full bg-red-100 flex items-center justify-center"><AlertTriangle className="w-3 h-3 text-red-700" /></div>
                 ) : (
-                  <div className="w-5 h-5 rounded-full border-2 border-gray-300" />
+                  <div className="w-5 h-5 rounded-full border-2 border-stone-300" />
                 )}
               </button>
               <div className="flex-1 min-w-0">
-                <p className={`text-sm font-medium ${task.status === 'Complete' ? 'text-gray-400 line-through' : 'text-gray-900 dark:text-white'}`}>
+                <p className={`text-sm font-medium ${task.status === 'Complete' ? 'text-stone-400 line-through' : 'text-stone-900'}`}>
                   {task.title}
                 </p>
+                {task.description && task.status !== 'Complete' && (
+                  <p className="text-xs text-stone-400 mt-0.5 truncate">{task.description}</p>
+                )}
                 <div className="flex items-center space-x-2 mt-1">
-                  <Link to={`/projects/${task.project_id}`} className="text-xs text-coral-500 hover:text-coral-600">{getProjectName(task.project_id)}</Link>
-                    <span className="text-gray-300 dark:text-gray-600">·</span>
-                    <span className="text-xs text-gray-500 dark:text-gray-400">{task.assigned_to}</span>
+                  <Link to={`/projects/${task.project_id}`} className="text-xs text-orange-800 hover:text-orange-900">{getProjectName(task.project_id)}</Link>
+                    <span className="text-stone-300">·</span>
+                    <span className="text-xs text-stone-500">{task.assigned_to}</span>
                 </div>
               </div>
               <div className="flex items-center space-x-3">
-                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(task.status)}`}>{task.status}</span>
-                {task.due_date && (
-                  <span className={`text-xs ${isOverdue(task.due_date, task.status) ? 'text-red-600 font-medium' : 'text-gray-500'}`}>
-                    {format(new Date(task.due_date), 'MMM d')}
-                  </span>
-                )}
+                <select
+                  value={task.status}
+                  onChange={(e) => handleStatusChange(task.id, e.target.value, task.project_id)}
+                  className={`px-2 py-0.5 rounded-full text-xs font-medium outline-none cursor-pointer ${getStatusBadge(task.status)}`}
+                >
+                  {statusOptions.map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+                {task.due_date && (() => {
+                  const overdueDays = isOverdue(task.due_date, task.status) ? Math.ceil((Date.now() - new Date(task.due_date).getTime()) / 86400000) : 0;
+                  return (
+                    <span className={`font-mono text-xs whitespace-nowrap ${isOverdue(task.due_date, task.status) ? 'text-red-700 font-medium' : 'text-stone-500'}`}>
+                      {overdueDays > 0 ? `${overdueDays}d overdue` : format(new Date(task.due_date), 'MMM d')}
+                    </span>
+                  );
+                })()}
               </div>
             </div>
           ))}
@@ -135,24 +161,56 @@ export function MyTasksPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div><div className="skeleton h-8 w-48 mb-2" /><div className="skeleton h-4 w-64" /></div>
-        {[...Array(5)].map((_, i) => <div key={i} className="skeleton h-16" />)}
+      <div className="space-y-5">
+        <div><div className="animate-pulse bg-stone-200 h-8 w-48 mb-2 rounded" /><div className="animate-pulse bg-stone-200 h-4 w-64 rounded" /></div>
+        {[...Array(5)].map((_, i) => <div key={i} className="animate-pulse bg-stone-100 border border-stone-200 h-16 rounded-lg" />)}
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">My Tasks</h1>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{tasks.length} tasks across {projects.length} projects</p>
+        <h1 className="font-serif text-3xl text-stone-900 tracking-tight">My Tasks</h1>
+        <p className="font-mono text-xs text-stone-500 uppercase tracking-wide mt-1">{myTasks.length} tasks across {projects.length} projects</p>
       </div>
 
-      {renderSection('Overdue', overdue, 'text-red-600', 'No overdue tasks — nice work!', AlertTriangle)}
-      {renderSection('Due This Week', dueThisWeek, 'text-amber-600', 'Nothing due this week.', CalendarCheck)}
-      {renderSection('Upcoming', upcoming, 'text-gray-700 dark:text-gray-300', 'No upcoming tasks.', CalendarClock)}
-      {renderSection('Completed', completed, 'text-green-600', 'No completed tasks yet.', CheckCircle2)}
+      {/* Search + Project filter */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+        <div className="relative flex-1 w-full sm:max-w-sm">
+          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            placeholder="Search tasks..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full pl-10 pr-4 py-2 border border-stone-200 rounded-md text-sm focus:ring-2 focus:ring-orange-800 focus:border-orange-800 outline-none bg-white placeholder-stone-400"
+          />
+        </div>
+        <select
+          value={projectFilter}
+          onChange={(e) => setProjectFilter(e.target.value)}
+          className="px-3 py-2 border border-stone-200 rounded-md text-sm bg-white text-stone-700 outline-none focus:ring-2 focus:ring-orange-800"
+        >
+          <option value="All">All Projects</option>
+          {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+      </div>
+
+      {renderSection('Overdue', overdue, 'text-red-700', 'No overdue tasks. Nice work!', AlertTriangle)}
+      {renderSection('Due This Week', dueThisWeek, 'text-amber-700', 'Nothing due this week.', CalendarCheck)}
+      {renderSection('Upcoming', upcoming, 'text-stone-700', 'No upcoming tasks.', CalendarClock)}
+      {renderSection('Completed', showAllCompleted ? completed : completed.slice(0, 5), 'text-green-700', 'No completed tasks yet.', CheckCircle2)}
+      {completed.length > 5 && !showAllCompleted && (
+        <button onClick={() => setShowAllCompleted(true)} className="text-sm text-orange-800 hover:text-orange-900 font-medium">
+          Show all {completed.length} completed tasks
+        </button>
+      )}
+      {showAllCompleted && completed.length > 5 && (
+        <button onClick={() => setShowAllCompleted(false)} className="text-sm text-stone-500 hover:text-stone-600 font-medium">
+          Show fewer
+        </button>
+      )}
     </div>
   );
 }

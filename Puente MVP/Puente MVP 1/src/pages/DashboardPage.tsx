@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import {
   FolderKanban,
@@ -12,6 +12,8 @@ import {
   Users,
   MessageSquare,
   TrendingUp,
+  Plus,
+  Zap,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/AuthContext';
@@ -26,6 +28,7 @@ type Activity = Database['public']['Tables']['activities']['Row'];
 
 export function DashboardPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [projects, setProjects] = useState<Project[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [approvals, setApprovals] = useState<Approval[]>([]);
@@ -82,8 +85,6 @@ export function DashboardPage() {
     })
     .slice(0, 5);
 
-  const pendingApprovalsList = approvals.filter((a) => a.status === 'Pending').slice(0, 5);
-
   const getProjectName = (projectId: string) =>
     projects.find((p) => p.id === projectId)?.name ?? 'Unknown Project';
 
@@ -102,92 +103,114 @@ export function DashboardPage() {
     switch (type) {
       case 'task_created':
       case 'task_updated':
-        return <CheckSquare className="w-4 h-4 text-blue-500" />;
+        return <CheckSquare className="w-4 h-4 text-stone-500" />;
       case 'approval_requested':
       case 'approval_completed':
-        return <FileText className="w-4 h-4 text-green-500" />;
+        return <FileText className="w-4 h-4 text-stone-500" />;
       case 'comment_added':
-        return <MessageSquare className="w-4 h-4 text-purple-500" />;
+        return <MessageSquare className="w-4 h-4 text-stone-500" />;
       default:
-        return <Users className="w-4 h-4 text-gray-500" />;
+        return <Users className="w-4 h-4 text-stone-400" />;
     }
   };
 
   const stats = [
-    { label: 'Active Projects', value: activeProjects, icon: FolderKanban, iconColor: 'text-blue-500', bg: 'bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-900/30 dark:to-blue-800/20', border: 'border-blue-100 dark:border-blue-800/40' },
-    { label: 'Overdue Tasks', value: overdueTasks, icon: AlertTriangle, iconColor: 'text-red-500', bg: 'bg-gradient-to-br from-red-50 to-red-100/50 dark:from-red-900/30 dark:to-red-800/20', border: 'border-red-100 dark:border-red-800/40' },
-    { label: 'Pending Approvals', value: pendingApprovals, icon: Clock, iconColor: 'text-amber-500', bg: 'bg-gradient-to-br from-amber-50 to-amber-100/50 dark:from-amber-900/30 dark:to-amber-800/20', border: 'border-amber-100 dark:border-amber-800/40' },
-    { label: 'Due This Week', value: dueThisWeek, icon: CalendarDays, iconColor: 'text-green-500', bg: 'bg-gradient-to-br from-green-50 to-green-100/50 dark:from-green-900/30 dark:to-green-800/20', border: 'border-green-100 dark:border-green-800/40' },
+    { label: 'Active Projects', value: activeProjects, icon: FolderKanban, link: '/projects' },
+    { label: 'Overdue Tasks', value: overdueTasks, icon: AlertTriangle, link: '/tasks', alert: overdueTasks > 0 },
+    { label: 'Pending Approvals', value: pendingApprovals, icon: Clock, link: '/approvals' },
+    { label: 'Due This Week', value: dueThisWeek, icon: CalendarDays, link: '/tasks' },
   ];
+
+  const needsAttention = overdueTasks > 0 || pendingApprovals > 0;
+  const subtitle = needsAttention
+    ? `${overdueTasks > 0 ? `${overdueTasks} overdue task${overdueTasks > 1 ? 's' : ''}` : ''}${overdueTasks > 0 && pendingApprovals > 0 ? ' and ' : ''}${pendingApprovals > 0 ? `${pendingApprovals} pending approval${pendingApprovals > 1 ? 's' : ''}` : ''} need${overdueTasks + pendingApprovals === 1 ? 's' : ''} your attention.`
+    : 'Everything is on track. Nice work!';
 
   if (loading) return <PageSkeleton />;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Greeting */}
-      <div className="flex items-end justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{greeting}, {firstName}</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Here's what needs your attention today.</p>
+          <h1 className="font-serif text-3xl text-stone-900 tracking-tight">{greeting}, {firstName}</h1>
+          <p className="text-sm text-stone-500 mt-1">{subtitle}</p>
         </div>
-        <div className="hidden md:flex items-center space-x-2 px-3 py-1.5 rounded-full bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800/40">
-          <TrendingUp className="w-3.5 h-3.5 text-green-600 dark:text-green-400" />
-          <span className="text-xs font-medium text-green-700 dark:text-green-400">{completionRate}% tasks complete</span>
+        <div className="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-stone-100 border border-stone-200 w-fit">
+          <TrendingUp className="w-3.5 h-3.5 text-stone-600" />
+          <span className="text-xs font-medium text-stone-700 font-mono tabular-nums">{completionRate}% complete</span>
         </div>
+      </div>
+
+      {/* Quick Actions */}
+      <div className="flex items-center gap-3">
+        <div className="flex items-center space-x-1.5 text-xs text-stone-400">
+          <Zap className="w-3.5 h-3.5" />
+          <span className="font-medium uppercase tracking-wider">Quick Actions</span>
+        </div>
+        <button onClick={() => navigate('/projects')} className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-md border border-stone-200 bg-white text-xs font-medium text-stone-700 hover:bg-stone-50 transition-colors">
+          <Plus className="w-3 h-3" /><span>New Project</span>
+        </button>
+        <button onClick={() => navigate('/tasks')} className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-md border border-stone-200 bg-white text-xs font-medium text-stone-700 hover:bg-stone-50 transition-colors">
+          <CheckSquare className="w-3 h-3" /><span>View Tasks</span>
+        </button>
+        <button onClick={() => navigate('/approvals')} className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-md border border-stone-200 bg-white text-xs font-medium text-stone-700 hover:bg-stone-50 transition-colors">
+          <FileText className="w-3 h-3" /><span>Approvals</span>
+        </button>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 stagger-children">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 stagger-children">
         {stats.map((stat) => (
-          <div key={stat.label} className={`${stat.bg} rounded-2xl border ${stat.border} p-5 card-hover`}>
-            <div className="flex items-start justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-white/70 dark:bg-gray-800/50 flex items-center justify-center shadow-sm">
-                <stat.icon className={`w-5 h-5 ${stat.iconColor}`} />
-              </div>
+          <button
+            key={stat.label}
+            onClick={() => navigate(stat.link)}
+            className="bg-white rounded-lg border border-stone-200 px-4 py-3 card-hover text-left cursor-pointer"
+          >
+            <div className="flex items-center justify-between mb-2">
+              <stat.icon className={`w-4 h-4 ${stat.alert ? 'text-red-600' : 'text-stone-400'}`} />
             </div>
-            <p className="text-3xl font-bold text-gray-900 dark:text-white">{stat.value}</p>
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mt-1">{stat.label}</p>
-          </div>
+            <p className={`font-mono text-2xl tabular-nums ${stat.alert ? 'text-red-600' : 'text-stone-900'}`}>{stat.value}</p>
+            <p className="text-xs text-stone-500 mt-0.5">{stat.label}</p>
+          </button>
         ))}
       </div>
 
-      {/* Three-column content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* Two-column content */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Tasks Due Soon */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
+        <div className="bg-white rounded-lg border border-stone-200">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-stone-100">
             <div className="flex items-center space-x-2">
-              <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center">
-                <CheckSquare className="w-3.5 h-3.5 text-blue-500" />
-              </div>
-              <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Tasks Due Soon</h2>
+              <CheckSquare className="w-4 h-4 text-stone-400" />
+              <h2 className="text-sm font-medium text-stone-900">Tasks Due Soon</h2>
             </div>
-            <Link to="/tasks" className="text-xs text-coral-500 hover:text-coral-600 font-medium flex items-center group">
+            <Link to="/tasks" className="text-xs text-orange-800 hover:text-orange-900 font-medium flex items-center group">
               View all <ArrowRight className="w-3 h-3 ml-1 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </div>
-          <div className="space-y-1">
+          <div className="divide-y divide-stone-100">
             {upcomingTasks.map((task) => {
               const isOverdue = task.due_date && new Date(task.due_date) < new Date();
               return (
-                <div key={task.id} className="flex items-start space-x-3 p-2.5 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-                  <div className={`w-2 h-2 rounded-full mt-2 flex-shrink-0 ${
-                    isOverdue ? 'bg-red-500 animate-pulse' : task.status === 'In Progress' ? 'bg-blue-500' : task.status === 'Blocked' ? 'bg-red-400' : 'bg-gray-300 dark:bg-gray-600'
+                <div key={task.id} className="flex items-start space-x-3 px-4 py-3 hover:bg-stone-50 transition-colors cursor-pointer" onClick={() => navigate(`/projects/${task.project_id}`)}>
+                  <div className={`w-1.5 h-1.5 rounded-full mt-2 flex-shrink-0 ${
+                    isOverdue ? 'bg-red-500' : task.status === 'In Progress' ? 'bg-orange-800' : 'bg-stone-300'
                   }`} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{task.title}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{getProjectName(task.project_id)}</p>
+                    <p className="text-sm font-medium text-stone-900 truncate">{task.title}</p>
+                    <p className="text-xs text-stone-500 mt-0.5">{getProjectName(task.project_id)}</p>
                     <div className="flex items-center flex-wrap gap-1.5 mt-1.5">
                       {task.due_date && (
-                        <span className={`text-xs font-medium ${isOverdue ? 'text-red-600 dark:text-red-400' : 'text-gray-500 dark:text-gray-400'}`}>
+                        <span className={`font-mono text-xs uppercase ${isOverdue ? 'text-red-600' : 'text-stone-400'}`}>
                           {isOverdue ? 'Overdue · ' : ''}{format(new Date(task.due_date), 'MMM d')}
                         </span>
                       )}
-                      <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${
-                        task.status === 'In Progress' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400' :
-                        task.status === 'Blocked' ? 'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400' :
-                        task.status === 'Waiting for Approval' ? 'bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400' :
-                        'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'
+                      <span className={`text-xs px-2 py-0.5 rounded-full ${
+                        task.status === 'In Progress' ? 'bg-orange-50 text-orange-800 border border-orange-200' :
+                        task.status === 'Blocked' ? 'bg-red-50 text-red-700 border border-red-200' :
+                        task.status === 'Waiting for Approval' ? 'bg-amber-50 text-amber-800 border border-amber-200' :
+                        'bg-stone-100 text-stone-700 border border-stone-200'
                       }`}>
                         {task.status}
                       </span>
@@ -198,85 +221,44 @@ export function DashboardPage() {
             })}
             {upcomingTasks.length === 0 && (
               <div className="text-center py-10">
-                <div className="w-12 h-12 rounded-full bg-green-50 dark:bg-green-900/20 flex items-center justify-center mx-auto mb-3">
-                  <CheckSquare className="w-6 h-6 text-green-400 dark:text-green-500" />
-                </div>
-                <p className="text-sm font-medium text-gray-700 dark:text-gray-300">No pending tasks</p>
-                <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">You're all caught up!</p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Pending Approvals */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center space-x-2">
-              <div className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center">
-                <Clock className="w-3.5 h-3.5 text-amber-500" />
-              </div>
-              <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Pending Approvals</h2>
-            </div>
-            <Link to="/approvals" className="text-xs text-coral-500 hover:text-coral-600 font-medium flex items-center group">
-              View all <ArrowRight className="w-3 h-3 ml-1 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-          <div className="space-y-1">
-            {pendingApprovalsList.map((approval) => (
-              <div key={approval.id} className="flex items-start space-x-3 p-2.5 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-                <div className="w-8 h-8 rounded-full bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center flex-shrink-0">
-                  <Clock className="w-3.5 h-3.5 text-amber-500" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{approval.title}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{getProjectName(approval.project_id)}</p>
-                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Approver: {approval.approver}</p>
-                </div>
-              </div>
-            ))}
-            {pendingApprovalsList.length === 0 && (
-              <div className="text-center py-10">
-                <div className="w-12 h-12 rounded-full bg-green-50 dark:bg-green-900/20 flex items-center justify-center mx-auto mb-3">
-                  <Clock className="w-6 h-6 text-green-400 dark:text-green-500" />
-                </div>
-                <p className="text-sm font-medium text-gray-700 dark:text-gray-300">No pending approvals</p>
-                <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">All clear!</p>
+                <CheckSquare className="w-6 h-6 text-stone-300 mx-auto mb-2" />
+                <p className="text-sm font-medium text-stone-700">No pending tasks</p>
+                <p className="text-xs text-stone-400 mt-1">You're all caught up!</p>
               </div>
             )}
           </div>
         </div>
 
         {/* Recent Activity */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
+        <div className="bg-white rounded-lg border border-stone-200">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-stone-100">
             <div className="flex items-center space-x-2">
-              <div className="w-7 h-7 rounded-lg bg-purple-50 dark:bg-purple-900/30 flex items-center justify-center">
-                <MessageSquare className="w-3.5 h-3.5 text-purple-500" />
-              </div>
-              <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Recent Activity</h2>
+              <MessageSquare className="w-4 h-4 text-stone-400" />
+              <h2 className="text-sm font-medium text-stone-900">Recent Activity</h2>
             </div>
+            <Link to="/notifications" className="text-xs text-orange-800 hover:text-orange-900 font-medium flex items-center group">
+              View all <ArrowRight className="w-3 h-3 ml-1 transition-transform group-hover:translate-x-0.5" />
+            </Link>
           </div>
-          <div className="space-y-0.5">
+          <div className="divide-y divide-stone-100">
             {activities.map((activity) => (
-              <div key={activity.id} className="flex items-start space-x-3 p-2.5 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-                <div className="w-8 h-8 rounded-full bg-gray-50 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
+              <div key={activity.id} className="flex items-start space-x-3 px-4 py-3 hover:bg-stone-50 transition-colors">
+                <div className="w-7 h-7 rounded-full bg-stone-100 flex items-center justify-center flex-shrink-0">
                   {getActivityIcon(activity.activity_type)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm text-gray-700 dark:text-gray-300">
-                    <span className="font-medium text-gray-900 dark:text-white">{activity.user_name}</span>{' '}
+                  <p className="text-sm text-stone-600">
+                    <span className="font-medium text-stone-900">{activity.user_name}</span>{' '}
                     {activity.description}
                   </p>
-                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{formatRelativeTime(activity.created_at)}</p>
+                  <p className="font-mono text-xs text-stone-400 mt-0.5 uppercase">{formatRelativeTime(activity.created_at)}</p>
                 </div>
               </div>
             ))}
             {activities.length === 0 && (
               <div className="text-center py-10">
-                <div className="w-12 h-12 rounded-full bg-gray-50 dark:bg-gray-700 flex items-center justify-center mx-auto mb-3">
-                  <MessageSquare className="w-6 h-6 text-gray-300 dark:text-gray-500" />
-                </div>
-                <p className="text-sm font-medium text-gray-700 dark:text-gray-300">No recent activity</p>
+                <MessageSquare className="w-6 h-6 text-stone-300 mx-auto mb-2" />
+                <p className="text-sm font-medium text-stone-700">No recent activity</p>
               </div>
             )}
           </div>

@@ -9,6 +9,7 @@ import { ApprovalsPage } from './pages/ApprovalsPage';
 import { DocumentsPage } from './pages/DocumentsPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { TeamPage } from './pages/TeamPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { SignupPage } from './pages/SignupPage';
@@ -22,12 +23,12 @@ function ProtectedRoute() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-stone-50 flex items-center justify-center">
         <div className="flex flex-col items-center space-y-4">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-coral-500 to-coral-400 flex items-center justify-center shadow-lg shadow-coral-200 dark:shadow-none animate-pulse">
+          <div className="w-10 h-10 rounded-lg bg-orange-800 flex items-center justify-center animate-pulse">
             <span className="text-white font-bold text-lg">P</span>
           </div>
-          <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Loading…</p>
+          <p className="text-sm font-medium text-stone-600">Loading…</p>
         </div>
       </div>
     );
@@ -49,17 +50,17 @@ function DataLoaderGate() {
 
   if (!ready) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-stone-50 flex items-center justify-center">
         <div className="flex flex-col items-center space-y-4">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-coral-500 to-coral-400 flex items-center justify-center shadow-lg shadow-coral-200 dark:shadow-none animate-pulse">
+          <div className="w-10 h-10 rounded-lg bg-orange-800 flex items-center justify-center animate-pulse">
             <span className="text-white font-bold text-lg">P</span>
           </div>
           <div className="flex flex-col items-center space-y-1">
-            <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Loading Puente</p>
+            <p className="text-sm font-medium text-stone-600">Loading Puente</p>
             <div className="flex space-x-1">
-              <div className="w-1.5 h-1.5 rounded-full bg-coral-400 animate-bounce" style={{ animationDelay: '0ms' }} />
-              <div className="w-1.5 h-1.5 rounded-full bg-coral-400 animate-bounce" style={{ animationDelay: '150ms' }} />
-              <div className="w-1.5 h-1.5 rounded-full bg-coral-400 animate-bounce" style={{ animationDelay: '300ms' }} />
+              <div className="w-1.5 h-1.5 rounded-full bg-orange-800 animate-bounce" style={{ animationDelay: '0ms' }} />
+              <div className="w-1.5 h-1.5 rounded-full bg-orange-800 animate-bounce" style={{ animationDelay: '150ms' }} />
+              <div className="w-1.5 h-1.5 rounded-full bg-orange-800 animate-bounce" style={{ animationDelay: '300ms' }} />
             </div>
           </div>
         </div>
@@ -91,6 +92,7 @@ function App() {
               <Route path="/tasks" element={<MyTasksPage />} />
               <Route path="/approvals" element={<ApprovalsPage />} />
               <Route path="/documents" element={<DocumentsPage />} />
+              <Route path="/team" element={<TeamPage />} />
               <Route path="/notifications" element={<NotificationsPage />} />
               <Route path="/settings" element={<SettingsPage />} />
             </Route>

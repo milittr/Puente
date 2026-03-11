@@ -28,7 +28,7 @@ function setTable(name: string, rows: any[]) {
 
 class LocalQueryBuilder {
   private tableName: string;
-  private mode: 'select' | 'insert' | 'update' = 'select';
+  private mode: 'select' | 'insert' | 'update' | 'delete' = 'select';
   private insertPayload: any[] | null = null;
   private updatePayload: any | null = null;
   private selectAfterInsert = false;
@@ -61,6 +61,11 @@ class LocalQueryBuilder {
     return this;
   }
 
+  delete() {
+    this.mode = 'delete';
+    return this;
+  }
+
   eq(column: string, value: any) {
     this.eqFilters.push([column, value]);
     return this;
@@ -86,6 +91,7 @@ class LocalQueryBuilder {
     try {
       if (this.mode === 'insert') return this.executeInsert();
       if (this.mode === 'update') return this.executeUpdate();
+      if (this.mode === 'delete') return this.executeDelete();
       return this.executeSelect();
     } catch (err: any) {
       return { data: null, error: { message: err.message } };
@@ -137,6 +143,16 @@ class LocalQueryBuilder {
     return this.selectAfterInsert
       ? { data: newRows, error: null }
       : { data: null, error: null };
+  }
+
+  private executeDelete() {
+    const rows = getTable(this.tableName);
+    const remaining = rows.filter((row) => {
+      const matches = this.eqFilters.every(([col, val]) => row[col] === val);
+      return !matches;
+    });
+    setTable(this.tableName, remaining);
+    return { data: null, error: null };
   }
 
   private executeUpdate() {
